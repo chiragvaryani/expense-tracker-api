@@ -2,28 +2,71 @@
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## Expense Tracker API
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A RESTful API built with NestJS for managing personal expenses, featuring user authentication (JWT), CRUD operations, and PostgreSQL database.
 
-## Description
+### Features
+- User registration and login with JWT authentication
+- Full CRUD operations for expenses
+- Category-based filtering
+- Swagger API documentation
+- PostgreSQL database with Sequelize ORM
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+### Prerequisites
+- Node.js 20+
+- PostgreSQL 14+
+- npm
+
+### Quick Start
+
+**1. Install dependencies:**
+```bash
+npm install
+```
+
+**2. Set up PostgreSQL:**
+Create a database named `expense_tracker`:
+```bash
+psql -U postgres -c "CREATE DATABASE expense_tracker;"
+```
+
+Or use Docker:
+```bash
+docker run --name expense-tracker-postgres -e POSTGRES_PASSWORD=12345 -p 5433:5432 -d postgres
+```
+
+**3. Configure environment:**
+Copy `.env.example` to `.env` and update settings:
+```bash
+cp .env.example .env
+```
+
+**4. Start the API:**
+```bash
+npm run start:dev    # Development with hot reload
+npm run start        # Production mode
+```
+
+The API will be available at `http://localhost:3000` and Swagger docs at `http://localhost:3000/api-docs`.
+
+### Frontend
+The frontend is in the `frontend/` directory. Serve it with:
+```bash
+npx serve frontend
+```
+Or open `frontend/index.html` directly in your browser.
+
+### API Endpoints
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/users/register` | Register new user | No |
+| POST | `/users/login` | Login & get JWT token | No |
+| GET | `/expenses` | Get all expenses | Yes |
+| GET | `/expenses/:id` | Get single expense | Yes |
+| POST | `/expenses` | Create expense | Yes |
+| PATCH | `/expenses/:id` | Update expense | Yes |
+| DELETE | `/expenses/:id` | Delete expense | Yes |
 
 ## Project setup
 

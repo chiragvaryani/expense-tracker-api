@@ -4,7 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 @Module({
   imports: [
     JwtModule.register({
-      secret: 'mySecretKey',
+      secret: process.env.JWT_SECRET || 'mySecretKey',
       signOptions: { expiresIn: '1h' },
     }),
   ],
