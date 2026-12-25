@@ -9,11 +9,15 @@ import { LoggerMiddleware } from './logger.middleware';
 @Module({
   imports: [
   SequelizeModule.forRoot({
-    dialect: 'sqlite',
-    storage: './database.sqlite',
-    autoLoadModels: true,
-    synchronize: true,
-  }),
+  dialect: 'postgres',
+  host: 'localhost',
+  port: 5433,
+  username: 'postgres',
+  password: '12345',
+  database: 'expense_tracker',
+  autoLoadModels: true,
+  synchronize: true,
+}),
   ExpensesModule,
   UsersModule,
 ],
