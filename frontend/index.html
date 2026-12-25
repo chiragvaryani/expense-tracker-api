@@ -10,19 +10,19 @@
 </head>
 <body class="bg-slate-50 min-h-screen font-sans text-slate-800">
 
-    <!-- Auth Container / Login & Register -->
+    <!-- Auth Container -->
     <div id="auth-container" class="flex items-center justify-center min-h-screen px-4">
         <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
             <div class="bg-gradient-to-r from-indigo-600 to-violet-600 px-8 py-6 text-white text-center">
                 <h1 class="text-2xl font-bold tracking-tight"><i class="fa-solid fa-wallet mr-2"></i>Expense Tracker</h1>
-                <p class="text-indigo-100 text-sm mt-1">Manage your finances effortlessly</p>
+                <p class="text-indigo-100 text-sm mt-1">Manage your finances</p>
             </div>
 
-            <div class="p-8">
-                <!-- Tabs -->
-                <div class="flex border-b border-slate-200 mb-6">
-                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition">Login</button>
-                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent transition">Register</button>
+            <div class="p-8 space-y-6">
+                <!-- Login Tab -->
+                <div class="border-b border-slate-200 mb-4">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition">Login</button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2 font-semibold text-slate-400 border-b-2 border-transparent transition">Register</button>
                 </div>
 
                 <!-- Login Form -->
@@ -70,14 +70,14 @@
                     <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition shadow-lg shadow-indigo-100">Create Account</button>
                 </form>
 
-                <div id="auth-error" class="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg hidden"></div>
-                <div id="auth-success" class="mt-4 p-3 bg-emerald-50 text-emerald-600 text-sm rounded-lg hidden"></div>
+                <div id="auth-error" class="bg-red-50 text-red-600 text-sm rounded-lg p-3 hidden"></div>
+                <div id="auth-success" class="bg-emerald-50 text-emerald-600 text-sm rounded-lg p-3 hidden"></div>
             </div>
         </div>
     </div>
 
-    <!-- Main Dashboard Container -->
-    <div id="dashboard-container" class="hidden min-h-screen flex flex-col">
+    <!-- Dashboard (visible after login) -->
+    <div id="dashboard-container" class="min-h-screen flex flex-col hidden">
         <!-- Top Navbar -->
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -127,6 +127,20 @@
                         <p class="text-sm font-medium text-slate-500">Categories</p>
                         <h3 id="stat-categories" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
                     </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Category Distribution Pie Chart -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <h3 class="font-bold text-sm text-slate-600 mb-4">Spending by Category</h3>
+                    <canvas id="categoryPieChart" height="250"></canvas>
+                </div>
+                <!-- Monthly Trend Bar Chart -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <h3 class="font-bold text-sm text-slate-600 mb-4">Monthly Spending</h3>
+                    <canvas id="monthlyBarChart" height="250"></canvas>
                 </div>
             </div>
 
@@ -209,40 +223,32 @@
     <!-- JavaScript Logic -->
     <script>
         const API_BASE = 'http://localhost:3000';
-        let token = localStorage.getItem('token') || '';
-        let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+        let token = '';
+        let currentUser = null;
         let allExpenses = [];
 
-        // Initialize state
-        if (token && currentUser) {
-            showDashboard();
-        } else {
-            showAuth();
-        }
+        // Initialize - show auth container
+        showAuth();
+
+        // ===== Authentication Functions =====
 
         function switchAuthTab(tab) {
             const loginForm = document.getElementById('login-form');
             const registerForm = document.getElementById('register-form');
             const tabLogin = document.getElementById('tab-login');
             const tabRegister = document.getElementById('tab-register');
-            clearAlerts();
 
             if (tab === 'login') {
                 loginForm.classList.remove('hidden');
                 registerForm.classList.add('hidden');
-                tabLogin.className = "flex-1 pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition";
-                tabRegister.className = "flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent transition";
+                tabLogin.className = "flex-1 py-2 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition";
+                tabRegister.className = "flex-1 py-2 font-semibold text-slate-400 border-b-2 border-transparent transition";
             } else {
                 loginForm.classList.add('hidden');
                 registerForm.classList.remove('hidden');
-                tabRegister.className = "flex-1 pb-3 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition";
-                tabLogin.className = "flex-1 pb-3 font-semibold text-slate-400 border-b-2 border-transparent transition";
+                tabRegister.className = "flex-1 py-2 font-semibold text-indigo-600 border-b-2 border-indigo-600 transition";
+                tabLogin.className = "flex-1 py-2 font-semibold text-slate-400 border-b-2 border-transparent transition";
             }
-        }
-
-        function clearAlerts() {
-            document.getElementById('auth-error').classList.add('hidden');
-            document.getElementById('auth-success').classList.add('hidden');
         }
 
         function showError(msg) {
@@ -259,7 +265,7 @@
 
         async function handleLogin(e) {
             e.preventDefault();
-            clearAlerts();
+            clearAuthAlerts();
             const email = document.getElementById('login-email').value;
             const password = document.getElementById('login-password').value;
 
@@ -284,7 +290,7 @@
 
         async function handleRegister(e) {
             e.preventDefault();
-            clearAlerts();
+            clearAuthAlerts();
             const name = document.getElementById('register-name').value;
             const email = document.getElementById('register-email').value;
             const password = document.getElementById('register-password').value;
@@ -313,6 +319,13 @@
             showAuth();
         }
 
+        function clearAuthAlerts() {
+            document.getElementById('auth-error').classList.add('hidden');
+            document.getElementById('auth-success').classList.add('hidden');
+        }
+
+        // ===== Dashboard Functions =====
+
         function showAuth() {
             document.getElementById('auth-container').classList.remove('hidden');
             document.getElementById('dashboard-container').classList.add('hidden');
@@ -325,6 +338,8 @@
             fetchExpenses();
         }
 
+        // ===== Expense Functions =====
+
         async function fetchExpenses() {
             try {
                 const res = await fetch(`${API_BASE}/expenses`, {
@@ -336,36 +351,13 @@
                 }
                 const data = await res.json();
                 allExpenses = Array.isArray(data) ? data : [];
-                populateCategoryFilter();
-                renderExpenses(allExpenses);
                 updateStats(allExpenses);
+                renderCategoryPieChart(allExpenses);
+                renderMonthlyBarChart(allExpenses);
+                renderExpenses(allExpenses);
+                populateCategoryFilter();
             } catch (err) {
                 console.error('Failed to fetch expenses:', err);
-            }
-        }
-
-        function populateCategoryFilter() {
-            const select = document.getElementById('category-filter');
-            const categories = [...new Set(allExpenses.map(e => e.category))];
-            const currentVal = select.value;
-
-            select.innerHTML = '<option value="">All Categories</option>';
-            categories.forEach(cat => {
-                const opt = document.createElement('option');
-                opt.value = cat;
-                opt.innerText = cat;
-                if (cat === currentVal) opt.selected = true;
-                select.appendChild(opt);
-            });
-        }
-
-        function filterExpenses() {
-            const cat = document.getElementById('category-filter').value;
-            if (!cat) {
-                renderExpenses(allExpenses);
-            } else {
-                const filtered = allExpenses.filter(e => e.category === cat);
-                renderExpenses(filtered);
             }
         }
 
@@ -476,6 +468,135 @@
 
         function escapeHtml(str) {
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function populateCategoryFilter() {
+            const select = document.getElementById('category-filter');
+            const categories = [...new Set(allExpenses.map(e => e.category))];
+            const currentVal = select.value;
+
+            select.innerHTML = '<option value="">All Categories</option>';
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.innerText = cat;
+                if (cat === currentVal) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function filterExpenses() {
+            const cat = document.getElementById('category-filter').value;
+            if (!cat) {
+                renderExpenses(allExpenses);
+            } else {
+                const filtered = allExpenses.filter(e => e.category === cat);
+                renderExpenses(filtered);
+            }
+        }
+
+        // ===== Chart Functions - Always Re-render =====
+
+        // Generate distinct colors for categories using HSL
+        function getCategoryColors(categories) {
+            const hues = [26, 160, 220, 340, 50, 300, 140, 90, 20, 280];
+            return categories.map((cat, i) => {
+                const hue = hues[i % hues.length];
+                return `hsl(${hue} 70% 60%)`;
+            });
+        }
+
+        function renderCategoryPieChart(expenses) {
+            // Build category -> amount mapping
+            const categoryData = {};
+            expenses.forEach(e => {
+                categoryData[e.category] = (categoryData[e.category] || 0) + Number(e.amount);
+            });
+
+            const labels = Object.keys(categoryData);
+            const data = Object.values(categoryData);
+            const colors = getCategoryColors(labels);
+
+            const pieChart = document.getElementById('categoryPieChart');
+            // Destroy existing chart and re-render
+            try {
+                if (pieChart._chart) {
+                    pieChart._chart.destroy();
+                }
+            } catch (e) {
+                // Chart.js may not have fully initialized
+            }
+
+            const ctx = pieChart.getContext('2d');
+            // Clear any previous chart reference
+            delete pieChart._chart;
+            const chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 12, padding: 4 } }
+                        }
+                    }
+                }
+            });
+            pieChart._chart = chart;
+        }
+
+        function renderMonthlyBarChart(expenses) {
+            const monthlyData = {};
+            expenses.forEach(e => {
+                const month = new Date(e.createdAt).toLocaleString('en-US', { month: 'short' });
+                monthlyData[month] = (monthlyData[month] || 0) + Number(e.amount);
+            });
+
+            const monthOrder = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const sortedMonths = Object.keys(monthlyData).sort((a, b) => monthOrder.indexOf(a) - monthOrder.indexOf(b));
+            const monthlyAmounts = sortedMonths.map(m => monthlyData[m]);
+
+            const barChart = document.getElementById('monthlyBarChart');
+            // Destroy existing chart and re-render
+            try {
+                if (barChart._chart) {
+                    barChart._chart.destroy();
+                }
+            } catch (e) {
+                // Chart.js may not have fully initialized
+            }
+
+            const ctx = barChart.getContext('2d');
+            // Clear any previous chart reference
+            delete barChart._chart;
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [{
+                        label: 'Amount ($)',
+                        data: monthlyAmounts,
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: function(v) { return '$' + v; } } }
+                    }
+                }
+            });
+            barChart._chart = chart;
         }
     </script>
 </body>

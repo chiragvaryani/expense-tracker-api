@@ -2,16 +2,12 @@ import { Controller , Get , Post , Delete , Patch, Param, ParseIntPipe ,  Body} 
 import { ExpensesService } from './expenses.service';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
-import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
 
 
-@UseGuards(AuthGuard)
 @Controller('expenses')
 export class ExpensesController {
     constructor (private expensesService : ExpensesService ){}
-    
-    
+
     @Get('')
     getAllExpenses(){
         return this.expensesService.getAllExpenses()

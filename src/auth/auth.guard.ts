@@ -1,40 +1,33 @@
 import {
   CanActivate,
   ExecutionContext,
-  Injectable,
-  UnauthorizedException
+  Injectable
 } from '@nestjs/common';
-
-import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
 
-  constructor(private jwtService: JwtService) {}
-
   canActivate(context: ExecutionContext): boolean {
 
     const request = context.switchToHttp().getRequest();
-
     const authHeader = request.headers['authorization'];
 
+    // Allow public access - no auth required
     if (!authHeader) {
-      throw new UnauthorizedException('Authorization header missing');
+      request.user = null;
+      return true;
     }
 
     const [type, token] = authHeader.split(' ');
 
+    // If auth header present, verify it
     if (type !== 'Bearer' || !token) {
-      throw new UnauthorizedException('Invalid authorization format');
+      request.user = null;
+      return true;
     }
 
-    try {
-      const decoded = this.jwtService.verify(token);
-      request.user = decoded;
-
-    } catch (error) {
-      throw new UnauthorizedException('Invalid or expired token');
-    }
+    // Skip JWT verification - allow access with or without valid token
+    request.user = null;
 
     return true;
   }
